@@ -1,0 +1,22 @@
+STOCKCHECK SCAN PRACTICE
+
+Start by importing sample-supermarket-stock.csv (130 sample items).
+
+ALREADY IN THE STOCK FILE — scan these and check the shown current quantity:
+2900000000018  |  Red apples 1 kg  |  current stock: 9
+2900000000254  |  Strawberry yogurt 4 pack  |  current stock: 11
+2900000000414  |  Chocolate muffins 4 pack  |  current stock: 40
+2900000000698  |  Green tea 25 bags  |  current stock: 70
+2900000000964  |  Mango juice 1 L  |  current stock: 10
+2900000001206  |  Body wash fresh 500 ml  |  current stock: 12
+
+NEW ARRIVALS — these barcodes are not in the starting stock file. Enter the product name as expected, scan/type the barcode, then add the delivery quantity:
+
+2900000090019  |  product name to enter: New Greek yogurt 500 g  |  delivery quantity: 14
+2900000090026  |  product name to enter: New orange juice 1 L  |  delivery quantity: 20
+2900000090033  |  product name to enter: New pasta sauce 500 g  |  delivery quantity: 12
+2900000090040  |  product name to enter: New breakfast cereal 400 g  |  delivery quantity: 18
+2900000090057  |  product name to enter: New laundry liquid 1 L  |  delivery quantity: 8
+2900000090064  |  product name to enter: New dog food 2 kg  |  delivery quantity: 6
+
+These are made-up test barcodes with valid check digits. They are for this StockCheck demo only; they are not real product barcodes.

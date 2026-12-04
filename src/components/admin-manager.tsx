@@ -5,8 +5,8 @@ import {createClient} from "@/lib/supabase/client";
 type UserRow={id:string;email:string|null;display_name:string|null;created_at:string};
 type Product={id:string;owner_id:string;barcode:string;name:string;brand:string|null;quantity:number;created_at:string};
 type Scan={id:string;owner_id:string;barcode:string;expected_name:string|null;matched_name:string|null;status:string;created_at:string};
-export function AdminManager({initialUsers,initialProducts,initialScans,error}:{initialUsers:UserRow[];initialProducts:Product[];initialScans:Scan[];error:string|null}){
-  const [tab,setTab]=useState<"users"|"products"|"scans">("users"),[q,setQ]=useState(""),[products,setItems]=useState(initialProducts),[scans,setScans]=useState(initialScans);
+export function AdminManager({initialUsers,initialProducts,initialScans,error,initialTab="users"}:{initialUsers:UserRow[];initialProducts:Product[];initialScans:Scan[];error:string|null;initialTab?:"users"|"products"|"scans"}){
+  const [tab,setTab]=useState<"users"|"products"|"scans">(initialTab),[q,setQ]=useState(""),[products,setItems]=useState(initialProducts),[scans,setScans]=useState(initialScans);
   const users=useMemo(()=>initialUsers.filter(x=>(x.email||"").toLowerCase().includes(q.toLowerCase())||(x.display_name||"").toLowerCase().includes(q.toLowerCase())),[initialUsers,q]);
   const filteredItems=useMemo(()=>products.filter(x=>(x.name+" "+x.barcode+" "+(x.brand||"")).toLowerCase().includes(q.toLowerCase())),[products,q]);
   const filteredScans=useMemo(()=>scans.filter(x=>(x.barcode+" "+(x.expected_name||"")+" "+(x.matched_name||"")+" "+x.status).toLowerCase().includes(q.toLowerCase())),[scans,q]);
