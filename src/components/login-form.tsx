@@ -1,0 +1,9 @@
+"use client";
+import {useState} from "react";
+import {useRouter,useSearchParams} from "next/navigation";
+import {createClient} from "@/lib/supabase/client";
+export function LoginForm(){
+  const router=useRouter(),params=useSearchParams(),[mode,setMode]=useState<"signin"|"signup">("signin"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");const supabase=createClient();const res=mode==="signin"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+"/auth/callback?next=/dashboard"}});setBusy(false);if(res.error){setMessage(res.error.message);return}if(mode==="signup"&&!res.data.session){setMessage("Check your email to confirm your account, then sign in.");return}const next=params.get("next");router.push(next?.startsWith("/")?next:"/dashboard");router.refresh()}
+  return <form className="form-stack" onSubmit={submit}><label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label><label>Password<input type="password" autoComplete={mode==="signin"?"current-password":"new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>{message&&<div className="form-message">{message}</div>}<button className="button button-primary button-wide" disabled={busy}>{busy?"Please wait…":mode==="signin"?"Sign in":"Create account"}<span>↗</span></button><div className="form-switch">{mode==="signin"?"New to StockCheck?":"Already have an account?"}<button type="button" onClick={()=>{setMode(mode==="signin"?"signup":"signin");setMessage("")}}>{mode==="signin"?"Create account":"Sign in"}</button></div></form>;
+}

@@ -1,0 +1,12 @@
+"use client";
+import { useMemo, useState } from "react";
+import { Search, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+type Item={id:string;barcode:string;name:string;brand:string|null;detail:string|null;created_at:string};
+export function InventoryManager({initialItems,error}:{initialItems:Item[];error:string|null}){
+  const [items,setItems]=useState(initialItems),[query,setQuery]=useState("");
+  const rows=useMemo(()=>items.filter(x=>(x.name+" "+x.barcode+" "+(x.brand||"")).toLowerCase().includes(query.toLowerCase())),[items,query]);
+  async function remove(id:string){if(!confirm("Remove this product from your inventory?"))return;const {error}=await createClient().from("products").delete().eq("id",id);if(!error)setItems(items.filter(x=>x.id!==id))}
+  function exportCsv(){const body=[["barcode","product","brand","details"],...rows.map(x=>[x.barcode,x.name,x.brand||"",x.detail||""])].map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"text/csv"}));a.download="stockcheck-inventory.csv";a.click();URL.revokeObjectURL(a.href)}
+  return <div className="table-shell"><div className="surface-head"><div className="table-tools"><div className="field" style={{display:"flex",alignItems:"center",gap:7}}><Search size={13}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products or barcodes" style={{border:0,outline:0,width:"100%",background:"transparent",fontSize:10}}/></div><button className="button" onClick={exportCsv}>Export CSV</button></div><span className="eyebrow">{items.length} ITEMS</span></div>{error?<div className="empty-state">Run the SQL setup in supabase/migrations before using inventory.</div>:rows.length?<div className="table-scroll"><table><thead><tr><th>Product</th><th>Barcode</th><th>Brand / details</th><th>Added</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><b>{x.name}</b></td><td className="code">{x.barcode}</td><td>{[x.brand,x.detail].filter(Boolean).join(" · ")||"—"}</td><td>{new Date(x.created_at).toLocaleDateString()}</td><td><button className="button danger" onClick={()=>void remove(x.id)} aria-label={"Remove "+x.name}><Trash2 size={13}/></button></td></tr>)}</tbody></table></div>:<div className="empty-state">No saved products yet. Verify a barcode and add its catalog match.</div>}</div>;
+}
